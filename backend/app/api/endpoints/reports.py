@@ -31,7 +31,11 @@ def export(format: Literal["csv", "pdf"] = Query("csv"), date_from: Optional[dat
            date_to: Optional[date] = None, db: Session = Depends(get_db), _: User = Depends(_guard)):
     _check(date_from, date_to)
     if format == "pdf":
-        raise HTTPException(501, "PDF export is not implemented yet")
+        return Response(
+            content=svc.transactions_pdf(db, date_from, date_to),
+            media_type="application/pdf",
+            headers={"Content-Disposition": 'attachment; filename="fraudshield_risk_report.pdf"'},
+        )
     return Response(
         content=svc.transactions_csv(db, date_from, date_to),
         media_type="text/csv",

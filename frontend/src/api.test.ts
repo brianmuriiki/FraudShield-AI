@@ -46,4 +46,25 @@ describe('FraudShield API client', () => {
     fetchMock.mockRejectedValueOnce(new TypeError('network down'))
     await expect(api.dashboard()).rejects.toThrow('Could not reach the FraudShield API')
   })
+
+  it('downloads PDF reports and includes the selected format and bearer token', async () => {
+    const pdf = new Blob(['%PDF-1.4'], { type: 'application/pdf' })
+    fetchMock.mockResolvedValueOnce(new Response(pdf, { status: 200, headers: { 'Content-Type': 'application/pdf' } }))
+    setAccessToken('report-token')
+    const result = await api.exportTransactions('pdf', 'date_from=2026-01-01')
+    expect(result.type).toBe('application/pdf')
+    expect(String(fetchMock.mock.calls[0][0])).toMatch(/\/reports\/export\?format=pdf&date_from=2026-01-01$/)
+    expect(new Headers(fetchMock.mock.calls[0][1]?.headers).get('authorization')).toBe('Bearer report-token')
+  })
+
+  it('loads monitoring history and requests an on-demand monitoring run', async () => {
+    fetchMock
+      .mockResolvedValueOnce(new Response(JSON.stringify({ configuration: { configured: false }, items: [], total_returned: 0 }), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ status: 'insufficient_data' }), { status: 200 }))
+    await api.monitoringHistory(10)
+    await api.runMonitoring()
+    expect(String(fetchMock.mock.calls[0][0])).toMatch(/\/model\/monitoring\?limit=10$/)
+    expect(String(fetchMock.mock.calls[1][0])).toMatch(/\/model\/monitoring\/run$/)
+    expect(fetchMock.mock.calls[1][1]?.method).toBe('POST')
+  })
 })

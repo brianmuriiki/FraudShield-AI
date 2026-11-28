@@ -1,0 +1,224 @@
+{
+  "feature_order": [
+    "step",
+    "amount",
+    "oldbalanceOrg",
+    "oldbalanceDest",
+    "type_CASH_IN",
+    "type_CASH_OUT",
+    "type_DEBIT",
+    "type_PAYMENT",
+    "type_TRANSFER"
+  ],
+  "features": {
+    "amount": {
+      "boundaries": [
+        4307.888,
+        9454.246,
+        17284.682000000008,
+        35727.162,
+        74525.71,
+        122021.88,
+        176436.67800000004,
+        246410.00799999997,
+        364286.7100000003
+      ],
+      "counts": [
+        443801,
+        447974,
+        443710,
+        446735,
+        444855,
+        446730,
+        450014,
+        448883,
+        445842,
+        445043
+      ],
+      "sample_size": 4463587
+    },
+    "oldbalanceDest": {
+      "boundaries": [
+        0.0,
+        134320.63,
+        345608.06200000003,
+        676834.7600000001,
+        1299699.4399999997,
+        2788772.1580000017
+      ],
+      "counts": [
+        0,
+        2229482,
+        445993,
+        446931,
+        442934,
+        444281,
+        453966
+      ],
+      "sample_size": 4463587
+    },
+    "oldbalanceOrg": {
+      "boundaries": [
+        0.0,
+        2412.199999999997,
+        14458.0,
+        31067.800000000003,
+        70516.00000000006,
+        201066.58799999996,
+        1797471.168000004
+      ],
+      "counts": [
+        0,
+        1790422,
+        446524,
+        449704,
+        441339,
+        445144,
+        443493,
+        446961
+      ],
+      "sample_size": 4463587
+    },
+    "step": {
+      "boundaries": [
+        19.0,
+        42.0,
+        137.0,
+        162.0,
+        186.0,
+        210.0,
+        236.0,
+        260.0,
+        299.0
+      ],
+      "counts": [
+        441131,
+        418156,
+        463508,
+        440821,
+        440524,
+        452030,
+        457736,
+        423352,
+        473276,
+        453053
+      ],
+      "sample_size": 4463587
+    },
+    "type_CASH_IN": {
+      "boundaries": [
+        0.5
+      ],
+      "counts": [
+        3486211,
+        977376
+      ],
+      "sample_size": 4463587
+    },
+    "type_CASH_OUT": {
+      "boundaries": [
+        0.5
+      ],
+      "counts": [
+        2880940,
+        1582647
+      ],
+      "sample_size": 4463587
+    },
+    "type_DEBIT": {
+      "boundaries": [
+        0.5
+      ],
+      "counts": [
+        4435823,
+        27764
+      ],
+      "sample_size": 4463587
+    },
+    "type_PAYMENT": {
+      "boundaries": [
+        0.5
+      ],
+      "counts": [
+        2957035,
+        1506552
+      ],
+      "sample_size": 4463587
+    },
+    "type_TRANSFER": {
+      "boundaries": [
+        0.5
+      ],
+      "counts": [
+        4094339,
+        369248
+      ],
+      "sample_size": 4463587
+    }
+  },
+  "prediction": {
+    "alert_rate": 0.00044878908544944185,
+    "sample_size": 980416,
+    "score_boundaries": [
+      0.05,
+      0.1,
+      0.15,
+      0.2,
+      0.25,
+      0.3,
+      0.35,
+      0.39999999999999997,
+      0.44999999999999996,
+      0.49999999999999994,
+      0.5499999999999999,
+      0.6,
+      0.65,
+      0.7,
+      0.75,
+      0.7999999999999999,
+      0.85,
+      0.9,
+      0.95
+    ],
+    "score_counts": [
+      978332,
+      567,
+      335,
+      190,
+      145,
+      88,
+      86,
+      83,
+      111,
+      479,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "score_source": "calibrated model predictions on the notebook's out-of-time validation split"
+  },
+  "reference_description": "PaySim training split from the model notebook (step <= 70th percentile); one-hot features use the backend's canonical model feature order. Prediction distribution uses the out-of-time validation split (70th < step <= 85th percentile).",
+  "reference_id": "paysim_train_step_le_323_16910f90577b",
+  "schema_version": 1,
+  "source_dataset": "PaySim Synthetic Mobile Money Dataset",
+  "source_sha256": "16910f90577b0d981bf8ff289714510bb89bc71bff7d3f220f024e287e4eea6b",
+  "threshold": 0.468,
+  "training_split": {
+    "quantile_sample_rows": 194069,
+    "quantile_sampling": "systematic every 23 training rows",
+    "row_count": 4463587,
+    "step_max_inclusive": 323.0
+  },
+  "validation_split": {
+    "row_count": 980416,
+    "step_max_inclusive": 378.0,
+    "step_min_exclusive": 323.0
+  }
+}

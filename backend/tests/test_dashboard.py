@@ -26,7 +26,11 @@ def test_analytics_access_control(client, analyst_headers, bi_headers):
     for p in ("transactions", "fraud-trends", "transaction-types", "investigations"):
         assert client.get(f"{API}/analytics/{p}", headers=bi_headers).status_code == 200, p
     assert client.get(f"{API}/reports/summary", headers=bi_headers).status_code == 200
-    assert client.get(f"{API}/reports/export", params={"format": "pdf"}, headers=bi_headers).status_code == 501
+    pdf = client.get(f"{API}/reports/export", params={"format": "pdf"}, headers=bi_headers)
+    assert pdf.status_code == 200
+    assert pdf.headers["content-type"].startswith("application/pdf")
+    assert pdf.headers["content-disposition"].endswith('filename="fraudshield_risk_report.pdf"')
+    assert pdf.content.startswith(b"%PDF-") and pdf.content.rstrip().endswith(b"%%EOF")
 
 
 def test_verified_performance_never_uses_unverified_predictions(client, bi_headers):

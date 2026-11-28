@@ -68,8 +68,8 @@ alembic upgrade head
 | Investigations | `GET/POST /investigations`, `GET/PATCH /investigations/{id}`, `POST /investigations/{id}/notes` | admin/senior/fraud |
 | Dashboard | `GET /dashboard/summary` | any authenticated |
 | Analytics | `GET /analytics/{overview,transactions,fraud-trends,transaction-types,investigations}` | admin/senior/BI |
-| Reports | `GET /reports/summary`, `GET /reports/export?format=csv` (pdf → 501) | admin/senior/BI |
-| Model | `GET /model/metadata` | any authenticated |
+| Reports | `GET /reports/summary`, `GET /reports/export?format=csv|pdf` | admin/senior/BI |
+| Model | `GET /model/metadata`, `GET /model/monitoring?limit=20`, `POST /model/monitoring/run` | any authenticated |
 | Users | `GET /users`, `GET /users/analysts`, `GET /users/audit-logs`, `GET/PATCH /users/{id}` | admin (analysts list: admin/senior) |
 
 Request body for prediction (also accepts `type`/`transactionType`, snake_case balance names; unknown fields ignored):
@@ -117,11 +117,44 @@ files are not in `MODEL_DIR`. They include a parity test (API score == direct `p
 ## Frontend integration
 Vite dev origin `http://localhost:5173` is allowed by default; set `CORS_ORIGINS` for others. Point the frontend's API base URL
 at `http://127.0.0.1:8000/api/v1`. The frontend connects transactions, investigations, dashboard,
-analytics/CSV export, model metadata, and administrator user operations. See `../frontend/API_INTEGRATION.md`.
+analytics/CSV/PDF export, model metadata and drift monitoring, and administrator user operations. See `../frontend/API_INTEGRATION.md`.
+
+### PDF reports and live drift monitoring
+
+PDF reports reuse the date-filtered analytics services and include transaction totals, model flags,
+analyst-confirmed outcomes, model evaluation context, transaction-type charts, and a recent transaction
+table. The generated PDF is an attachment at `/api/v1/reports/export?format=pdf`; both report formats
+require an administrator, senior analyst, or BI analyst token.
+
+Monitoring compares persisted model inputs against `models/fraudshield_drift_reference.json`. The compact
+reference is derived from the real PaySim source using the split in `notebooks/08_xgboost_model.ipynb`:
+training rows through the 70th percentile of `step`, and calibrated scores from the out-of-time 70–85th
+percentile split. The raw source file is ignored and is not loaded by the API. To reproduce the checked-in
+summary, provide `data/raw/PS_20174392719_1491204439457_log.csv` and run:
+
+```bash
+python scripts/build_drift_reference.py
+```
+
+`DRIFT_WINDOW_SIZE` controls snapshot size (default 500); `DRIFT_MIN_SAMPLES` sets the minimum for PSI
+and score-distribution estimates (default 100). PSI warning/critical defaults are 0.10/0.25. Absolute
+alert-rate deltas default to 5/10 percentage points. Thresholds are environment-configurable. `GET
+/model/monitoring` returns configuration and persisted history; the authorized manual `POST
+/model/monitoring/run` measures the latest available window. A background snapshot is attempted after
+each full prediction window and cannot fail a prediction request. Duplicate end-transaction snapshots are
+prevented by a database unique constraint. Missing feature values are excluded from that feature's
+histogram and counted in the result. Performance metrics are unavailable until at least the configured
+minimum number of analyst-confirmed fraud or legitimate outcomes, including both classes, are present.
+Model flags are never used as true labels. This reference is synthetic PaySim data; it does not establish
+real-world model fitness or replace model-risk review.
 
 ## Known limitations
 * Verified-performance analytics use only analyst-confirmed outcomes and carry a selection-bias caveat.
-* PDF export is not implemented; CSV is the supported report format.
+* The PaySim drift baseline is synthetic and out-of-time, but it cannot prove real-world stability. The
+  source CSV must be retained locally to regenerate the baseline; the service only reads its compact JSON.
+* Drift is evaluated in transaction-count windows, not fixed wall-clock windows. Low-volume traffic can take
+  time to complete a window; a manual snapshot measures the latest available rows and reports insufficient
+  sample sizes honestly.
 * Relational attempt counting is shared across workers using one database, but concurrent bursts can
   slightly exceed the configured threshold. Use a shared rate-limit service if strict atomic quotas
   are required at higher scale.

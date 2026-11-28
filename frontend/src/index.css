@@ -1221,6 +1221,59 @@ td { padding: 14px 15px; color: #c3cec9; }
   .empty-result { min-height: 300px; }
 }
 
+/* Report actions and live monitoring stay readable at dashboard and mobile widths. */
+.report-actions { display:flex; flex-wrap:wrap; align-items:center; gap:10px; min-width:0; }
+.report-actions .primary-btn, .report-actions .secondary-btn { min-height:42px; }
+.monitoring-card { display:grid; gap:20px; min-width:0; }
+.monitoring-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:20px; min-width:0; }
+.monitoring-heading h2 { margin:5px 0 7px; font-size:21px; }
+.monitoring-heading p, .monitoring-columns section > p, .monitoring-note { max-width:720px; color:var(--muted); font-size:13px; line-height:1.55; }
+.monitoring-actions { display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:8px; }
+.monitoring-config { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; }
+.monitoring-config > span, .monitoring-summary > div, .monitor-score { min-width:0; padding:12px 14px; border:1px solid #2a3933; border-radius:10px; background:#141e19; color:#b7c3bd; font-size:12px; overflow-wrap:anywhere; }
+.monitoring-config b { display:block; margin-top:5px; color:#eef4f1; font-size:13px; }
+.monitoring-note { margin-top:-10px; }
+.monitoring-summary { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; }
+.monitoring-summary > div { display:flex; align-items:flex-start; justify-content:space-between; flex-direction:column; gap:8px; }
+.monitoring-summary > div > b { color:#eef4f1; font-size:14px; }
+.monitoring-columns { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); gap:20px; min-width:0; }
+.monitoring-columns section { min-width:0; }
+.monitoring-columns h3 { margin:0 0 6px; font-size:15px; }
+.monitor-feature-list { display:grid; gap:7px; margin-top:14px; }
+.monitor-feature { display:grid; grid-template-columns:minmax(100px,1fr) minmax(72px,auto) minmax(78px,auto) auto; align-items:center; gap:8px; padding:9px 10px; border-bottom:1px solid var(--soft-line); font-size:12px; }
+.monitor-feature > b { min-width:0; overflow-wrap:anywhere; font-family:'IBM Plex Mono',monospace; }
+.monitor-feature > span { color:var(--muted); font-variant-numeric:tabular-nums; }
+.monitor-feature .badge { justify-self:end; }
+.monitor-score { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-top:8px; }
+.monitor-score > span { color:#b7c3bd; font-size:12px; }
+.monitor-score > b { color:#eef4f1; font-variant-numeric:tabular-nums; }
+.monitor-score > span > b { color:#eef4f1; }
+.monitor-history-title { margin-top:22px!important; }
+.monitor-history-row { display:grid; grid-template-columns:minmax(80px,auto) minmax(40px,1fr) auto auto; align-items:center; gap:9px; padding:9px 0; border-bottom:1px solid var(--soft-line); font-size:11px; }
+.monitor-history-row > span { color:var(--muted); }
+.monitor-history-row > b { font-variant-numeric:tabular-nums; }
+.monitor-history-bar { height:6px; overflow:hidden; border-radius:99px; background:#26332c; }
+.monitor-history-bar i { display:block; height:100%; border-radius:inherit; background:linear-gradient(90deg,#59c994,#83dfb4); }
+.monitor-performance { padding:13px 15px; border:1px solid var(--soft-line); border-radius:10px; color:var(--muted); font-size:12px; line-height:1.6; overflow-wrap:anywhere; }
+.monitor-performance b { color:var(--ink); }
+.admin-grid > section[tabindex="0"]:focus-visible { outline:3px solid rgba(112,217,173,.65); outline-offset:3px; }
+@media(max-width:900px) {
+  .monitoring-heading { flex-direction:column; }
+  .monitoring-actions { justify-content:flex-start; }
+  .monitoring-columns { grid-template-columns:minmax(0,1fr); }
+}
+@media(max-width:600px) {
+  .report-actions { width:100%; }
+  .report-actions > button { flex:1 1 100%; }
+  .monitoring-config, .monitoring-summary { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .monitoring-actions { width:100%; }
+  .monitoring-actions > button { flex:1 1 auto; }
+  .monitor-feature { grid-template-columns:minmax(0,1fr) auto auto; }
+  .monitor-feature > b { grid-column:1/-1; }
+  .monitor-history-row { grid-template-columns:minmax(70px,auto) minmax(30px,1fr) auto; }
+  .monitor-history-row .badge { grid-column:1/-1; justify-self:start; }
+}
+
 /* Give prediction output and SHAP evidence a clear reading order. */
 .result-card { padding: clamp(16px, 2vw, 24px); }
 .result-top { padding-bottom: 14px; border-bottom: 1px solid var(--soft-line); color: #b6c3bd; font-weight: 600; }

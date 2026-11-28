@@ -1,35 +1,33 @@
-# Phase 3 test and verification results
+# Phase 1 implementation test and verification results
 
-**Date:** 28 November 2026
-**Environment:** fresh Python 3.12 environment from `backend/requirements.lock`; disposable SQLite database under `/tmp`; included model artifacts; local Uvicorn and Vite production build. No production data or services were used.
+**Date:** 29 November 2026
+**Environment:** Python 3.12 workspace environment; disposable SQLite databases under `/tmp`; included model artifacts and compact PaySim baseline; local Uvicorn and Vite production build. No production data or services were used.
 
 ## Final automated results
 
 | Suite | Command | Passed | Failed | Skipped | Result |
 |---|---|---:|---:|---:|---|
-| Backend API/model/security/database pytest | `/tmp/fs-phase3-final/bin/python -m pytest -q` | 66 | 0 | 0 | PASS; one upstream Starlette/httpx deprecation warning |
-| Frontend API unit tests | `corepack pnpm test:unit` | 3 | 0 | 0 | PASS |
-| Playwright Chromium, production build | `corepack pnpm exec playwright test` with `FS_BASE_URL=http://127.0.0.1:4173` and isolated API | 8 | 0 | 0 | PASS |
-| **Combined** | Above suites | **77** | **0** | **0** | **PASS** |
+| Backend API/model/security/database pytest | `cd backend && ../.venv-1/bin/pytest -q` | 72 | 0 | 0 | PASS; one upstream Starlette/httpx deprecation warning |
+| Frontend API unit tests | `cd frontend && npm run test:unit` | 5 | 0 | 0 | PASS |
+| Playwright Chromium, production build | Local production preview + isolated API, `npx playwright test` | 9 | 0 | 0 | PASS |
+| **Combined** | Above suites | **86** | **0** | **0** | **PASS** |
 
 ## Additional verification
 
-- Fresh lock install: `python3.12 -m venv /tmp/fs-phase3-final`, `pip install -r backend/requirements.lock`, then `pip check` — PASS.
-- `pip-audit -r backend/requirements.lock` — no known vulnerabilities found.
-- `corepack pnpm audit --audit-level moderate` — no known vulnerabilities found.
-- `corepack pnpm exec tsc --noEmit` — PASS.
-- `VITE_API_BASE_URL=http://127.0.0.1:8000/api/v1 corepack pnpm build` — PASS; JS 240.58 kB (72.42 kB gzip), CSS 58.05 kB (13.92 kB gzip).
-- Alembic upgrade to head, downgrade to the initial revision, then upgrade to head on disposable SQLite — PASS.
+- `npm run test:unit`, `npx tsc --noEmit`, and `VITE_API_BASE_URL=http://127.0.0.1:8123/api/v1 npm run build` — PASS. Final JS 248.12 kB (74.08 kB gzip), CSS 77.01 kB (17.62 kB gzip).
+- Alembic upgrade to head, downgrade to `9ac41f2b7d31`, then upgrade to head on disposable SQLite — PASS.
 - `pip check` — no broken requirements.
-- `git diff --check` — run after final report edits (see final status).
+- `pip-audit -r backend/requirements.lock` — no known vulnerabilities found.
+- `npm audit --audit-level=moderate` against a temporary lock resolved from `frontend/package.json` — no known vulnerabilities found. The frontend still needs a committed lockfile to pin the audited versions.
+- `git diff --check` — PASS after final report edits.
 
 ## Browser coverage and evidence
 
-The final 8 browser tests covered real login failures/success, dashboard data, token revocation, refresh behavior, transaction search/filter/detail, model scoring and SHAP, investigation create/assignment/priority/status/outcome/notes/history/resolve/close, analytics, CSV download, model metadata, admin user create/role update/deactivation, BI access restrictions, error handling, keyboard focus, and mobile navigation.
+The final 9 browser tests covered real login failures/success, dashboard data, token revocation, refresh behavior, transaction search/filter/detail, model scoring and SHAP, investigation create/assignment/priority/status/outcome/notes/history/resolve/close, analytics, CSV and PDF downloads, model metadata, on-demand monitoring and saved history, loading/error states, admin user create/role update/deactivation, BI access restrictions, keyboard focus, mobile navigation, and axe checks.
 
-One intermediate rerun reported a 401 while multiple leftover local Uvicorn processes shared the test port. Process inspection found an older server still bound to port 8000. After stopping stale processes and resetting the disposable database, the prediction scenario passed alone and the complete final 8-test suite passed against one fresh server. The final 66-test backend suite also passed after the final CORS/body-limit edits.
+The final browser run used one isolated local API and production preview. An initial run exposed a preview CSP origin mismatch; the preview was rebuilt and served with the matching API origin before the final passing run.
 
-Axe reported zero violations on sign-in, overview, transactions, fraud detection, investigations, analytics/reports, model intelligence, and team/system. The production-build preview returned a real CSP header containing `script-src 'self'` with no script `unsafe-inline`/`unsafe-eval`. The backend returned API no-store and security headers.
+Axe reported zero violations on sign-in, overview, transactions, fraud detection, investigations, analytics/reports, model intelligence including monitoring, and team/system. The production-build preview returned a CSP with `script-src 'self'` and the configured API `connect-src`; script inline execution remains disallowed. The backend returned API no-store and security headers.
 
 Screenshots: [prediction and SHAP](screenshots/prediction-and-shap.png) and [connected application surfaces](screenshots/connected-pages.png).
 

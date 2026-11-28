@@ -38,6 +38,12 @@ class Settings(BaseSettings):
 
     MODEL_DIR: Path = PROJECT_ROOT / "models"
     APPROVED_THRESHOLD: float = 0.468
+    DRIFT_WINDOW_SIZE: int = 500
+    DRIFT_MIN_SAMPLES: int = 100
+    DRIFT_WARNING_PSI: float = 0.10
+    DRIFT_CRITICAL_PSI: float = 0.25
+    DRIFT_WARNING_ALERT_RATE_DELTA: float = 0.05
+    DRIFT_CRITICAL_ALERT_RATE_DELTA: float = 0.10
 
     MAX_REQUEST_BYTES: int = 1_048_576
     MAX_PAGE_SIZE: int = 100
@@ -67,6 +73,14 @@ class Settings(BaseSettings):
             )
         if self.MAX_REQUEST_BYTES < 1:
             raise ValueError("MAX_REQUEST_BYTES must be positive")
+        if self.DRIFT_WINDOW_SIZE < 1 or self.DRIFT_MIN_SAMPLES < 2:
+            raise ValueError("Drift monitoring window and minimum sample sizes must be positive")
+        if self.DRIFT_MIN_SAMPLES > self.DRIFT_WINDOW_SIZE:
+            raise ValueError("DRIFT_MIN_SAMPLES cannot exceed DRIFT_WINDOW_SIZE")
+        if self.DRIFT_WARNING_PSI <= 0 or self.DRIFT_CRITICAL_PSI <= self.DRIFT_WARNING_PSI:
+            raise ValueError("Drift PSI thresholds must satisfy 0 < warning < critical")
+        if not 0 < self.DRIFT_WARNING_ALERT_RATE_DELTA < self.DRIFT_CRITICAL_ALERT_RATE_DELTA <= 1:
+            raise ValueError("Alert-rate drift thresholds must satisfy 0 < warning < critical <= 1")
         if self.is_production:
             if len(self.SECRET_KEY) < 32:
                 raise ValueError("SECRET_KEY must contain at least 32 characters in production")
