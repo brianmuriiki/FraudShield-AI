@@ -1,4 +1,4 @@
-import { defineConfig, type HtmlTagDescriptor, type Plugin } from 'vite'
+import { defineConfig, loadEnv, type HtmlTagDescriptor, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import fs from 'node:fs'
@@ -9,9 +9,11 @@ import siteConfiguration from './.figma/make/site.json'
 
 // Vite config — https://vitejs.dev/config/
 export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), 'VITE_')
   // .figma/make/deploy-preview passes `--mode development` for cached-preview builds.
   const emitSourcemaps = mode === 'development'
-  const apiOrigin = process.env.VITE_API_BASE_URL ? new URL(process.env.VITE_API_BASE_URL).origin : "'self'"
+  const configuredApiBase = env.VITE_API_BASE_URL?.trim()
+  const apiOrigin = configuredApiBase ? new URL(configuredApiBase).origin : "'self'"
   const productionHeaders = {
     'X-Content-Type-Options': 'nosniff',
     'Referrer-Policy': 'no-referrer',
@@ -43,6 +45,16 @@ react(),
       host: process.env.FIGMA_DEV_SERVER_HOST || '0.0.0.0',
       port: parseInt(process.env.PORT || '8443'),
       strictPort: true,
+      // Keep browser requests same-origin in development and forward them to FastAPI.
+      // If VITE_API_BASE_URL is set, the client calls that API directly instead.
+      ...(!configuredApiBase && {
+        proxy: {
+          '/api': {
+            target: env.VITE_API_PROXY_TARGET || 'http://127.0.0.1:8000',
+            changeOrigin: true,
+          },
+        },
+      }),
       // Tool files are separate from application source and must not trigger preview updates.
       watch: {
         ignored: ['**/.figma/**'],
