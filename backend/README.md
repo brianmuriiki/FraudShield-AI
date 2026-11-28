@@ -4,9 +4,9 @@ FastAPI backend that connects the React frontend to the trained FraudShield XGBo
 (calibrated, threshold 0.468), with SHAP explanations, transaction storage, investigation
 workflow, dashboard/analytics, JWT auth with role-based access control, and audit logging.
 
-> **Status:** local checks and the backend test suite have been executed against the included
-> model artifacts. The backend is not production-ready until the documented deployment controls
-> and remaining frontend integrations are completed.
+> **Status:** The included model artifacts work with the local backend and frontend. The project is
+> intended for development and research; production deployment still requires the controls and
+> model-risk validation documented in the full audit.
 
 ## Stack
 Python 3.12 · FastAPI · Uvicorn · Pydantic v2 · SQLAlchemy 2 (SQLite → PostgreSQL) · Alembic ·
@@ -15,7 +15,7 @@ Pandas/NumPy/scikit-learn/XGBoost/SHAP/Joblib · PyJWT · bcrypt · Pytest
 ## Layout
 ```
 fraudshield-ai/
-├── models/                       # <- put the 3 .pkl artifacts here (NOT included)
+├── models/                       # included model artifacts and compact drift baseline
 │   ├── fraudshield_xgboost_model.pkl
 │   ├── fraudshield_calibrated_model.pkl
 │   └── fraudshield_metadata.pkl
@@ -117,7 +117,7 @@ files are not in `MODEL_DIR`. They include a parity test (API score == direct `p
 ## Frontend integration
 Vite dev origin `http://localhost:5173` is allowed by default; set `CORS_ORIGINS` for others. Point the frontend's API base URL
 at `http://127.0.0.1:8000/api/v1`. The frontend connects transactions, investigations, dashboard,
-analytics/CSV/PDF export, model metadata and drift monitoring, and administrator user operations. See `../frontend/API_INTEGRATION.md`.
+analytics/CSV/PDF export, model metadata and drift monitoring, and administrator user operations. See `../frontend/API_INTEGRATION.md` and the repository [README](../README.md) for complete first-time setup and usage instructions.
 
 ### PDF reports and live drift monitoring
 
